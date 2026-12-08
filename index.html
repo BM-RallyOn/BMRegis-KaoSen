@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ลงชื่อตีแบดก๊วนเข้าเส้น</title>
+  <link rel="icon" type="image/png" href="favicon.png?v=1">
+  <link rel="apple-touch-icon" href="favicon.png?v=1">
+  <style>
+    html, body { margin:0; padding:0; height:100%; overflow:hidden; }
+    iframe { position:fixed; inset:0; width:100%; height:100%; border:0; }
+    #iabWarn { display:none; position:fixed; inset:0; background:#fff; z-index:9999;
+      flex-direction:column; align-items:center; justify-content:center;
+      padding:24px; text-align:center; font-family:sans-serif; }
+    #iabWarn a, #iabWarn button { padding:12px 20px; border-radius:8px; margin:8px;
+      font-size:16px; border:0; text-decoration:none; }
+    #openSafari { background:#16a34a; color:#fff; }
+    #copyLink { background:#e5e7eb; color:#111; }
+    #hint { font-size:13px; color:#666; margin-top:16px; }
+  </style>
+</head>
+<body>
+  <div id="iabWarn">
+    <h3>กรุณาเปิดใน Safari</h3>
+    <p>กดปุ่มด้านล่างเพื่อเปิดหน้าลงชื่อใน Safari</p>
+    <a id="openSafari">เปิดใน Safari</a>
+    <button id="copyLink">คัดลอกลิงก์</button>
+    <p id="hint">หากกดแล้วไม่เปิด ให้แตะ ••• มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์ภายนอก"</p>
+  </div>
+
+  <iframe id="app" allow="clipboard-write"></iframe>
+
+  <script>
+  (function () {
+    var APP_URL = "https://script.google.com/macros/s/AKfycbzkVXT_HI87aAmlhe-vAbLNTdEpRFwlj1TObP-fZ10wuZR1tkeO9NYIB6KAYnEYrbf5/exec";
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua);
+    var isIG  = /Instagram/i.test(ua);
+    var isFB  = /FBAN|FBAV|FB_IAB/i.test(ua);
+
+    if (!(isIOS && (isIG || isFB))) {
+      document.getElementById('app').src = APP_URL;   // เบราว์เซอร์อื่นโหลดปกติ
+      return;
+    }
+
+    document.getElementById('app').remove();
+    document.getElementById('iabWarn').style.display = 'flex';
+
+    var url = location.href;
+    // IG ใช้ instagram://extbrowser, FB ใช้ x-safari-
+    var escapeUrl = isIG
+      ? 'instagram://extbrowser/?url=' + encodeURIComponent(url)
+      : 'x-safari-' + url;
+
+    document.getElementById('openSafari').href = escapeUrl;
+
+    // IG: ลองเปิดอัตโนมัติทันทีด้วย meta refresh
+    if (isIG) {
+      var m = document.createElement('meta');
+      m.httpEquiv = 'refresh';
+      m.content = '0;url=' + escapeUrl;
+      document.head.appendChild(m);
+    }
+
+    document.getElementById('copyLink').onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+        .then(function(){ alert('คัดลอกแล้ว นำไปวางใน Safari ได้เลย'); })
+        .catch(function(){ prompt('คัดลอกลิงก์นี้:', url); });
+    };
+  })();
+  </script>
+</body>
+</html>
